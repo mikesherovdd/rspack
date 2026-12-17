@@ -920,8 +920,14 @@ impl ModuleCodeTemplate {
   }
 
   pub fn render_runtime_globals(&mut self, runtime_globals: &RuntimeGlobals) -> String {
+    self
+      .render_runtime_globals_shared(runtime_globals)
+      .to_string()
+  }
+
+  fn render_runtime_globals_shared(&mut self, runtime_globals: &RuntimeGlobals) -> Arc<str> {
     self.runtime_requirements.insert(*runtime_globals);
-    self.runtime_globals.render(runtime_globals).to_string()
+    self.runtime_globals.render(runtime_globals)
   }
 
   pub fn render_runtime_globals_without_adding(
@@ -1444,7 +1450,7 @@ impl ModuleCodeTemplate {
     }
 
     let annotation = self.module_side_effects_annotation(compilation, target_module.as_ref());
-    let require = self.render_runtime_globals(&RuntimeGlobals::REQUIRE);
+    let require = self.render_runtime_globals_shared(&RuntimeGlobals::REQUIRE);
     let import_content = concat_string!(
       "/* import */ ",
       opt_declaration,
