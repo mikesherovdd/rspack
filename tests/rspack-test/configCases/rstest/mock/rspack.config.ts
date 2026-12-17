@@ -335,4 +335,6 @@ export default defineConfig([
       '@rstest/core': 'global @rstest/core',
     },
   },
+  rstestEntry('./multiDeclaratorHoisted.js'),
+  rstestEntry('./topLevelAwaitImportMock.js'),
 ]);
