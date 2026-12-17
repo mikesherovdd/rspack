@@ -15,6 +15,21 @@ export interface EncodeExtrasOptions {
 
 const MAX_PLAIN_JSON_DEPTH = 16;
 
+const omitBigIntReplacer = (_key: string, val: unknown): unknown =>
+  typeof val === 'bigint' ? undefined : val;
+
+const stringifyFallbackJson = (value: unknown): string | undefined => {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    try {
+      return JSON.stringify(value, omitBigIntReplacer);
+    } catch {
+      return undefined;
+    }
+  }
+};
+
 // Fast recursive check that only accepts values whose JSON.stringify output
 // round-trips without loss (plain objects/arrays, finite non--0 numbers, strings,
 // booleans, null). Anything else (Set, Map, Date, RegExp, BigInt, Uint8Array,
@@ -149,18 +164,14 @@ export const encodeExtras = (
       bufferValues!.push(buffer);
       continue;
     }
-    try {
-      const json = JSON.stringify(value);
-      if (json !== undefined) {
-        if (jsonKeys === undefined) {
-          jsonKeys = [];
-          jsonValues = [];
-        }
-        jsonKeys.push(key);
-        jsonValues!.push(json);
+    const json = stringifyFallbackJson(value);
+    if (json !== undefined) {
+      if (jsonKeys === undefined) {
+        jsonKeys = [];
+        jsonValues = [];
       }
-    } catch {
-      // Skip values that cannot be serialized via v8 or JSON.
+      jsonKeys.push(key);
+      jsonValues!.push(json);
     }
   }
 
